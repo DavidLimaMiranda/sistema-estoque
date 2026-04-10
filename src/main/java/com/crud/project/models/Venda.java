@@ -1,11 +1,10 @@
 package com.crud.project.models;
 
+import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.springframework.data.annotation.Id;
-import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.time.LocalDateTime;
 
@@ -14,17 +13,19 @@ import java.time.LocalDateTime;
  *
  * Armazena informações de cada venda realizada
  */
-@Document(collection = "vendas")
+@Entity
+@Table(name = "vendas")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 public class Venda {
 
     @Id
-    private String id;
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
     @NotBlank(message = "ID do produto é obrigatório")
-    private String produtoId;
+    private Long produtoId;
 
     @NotBlank(message = "Nome do produto é obrigatório")
     private String nomeProduto;
@@ -41,13 +42,13 @@ public class Venda {
     private Double precoTotal;
 
     @NotBlank(message = "Mercado ID é obrigatório")
-    private String mercadoId;
+    private Long mercadoId;
 
     @NotBlank(message = "Nome do mercado é obrigatório")
     private String nomeMercado;
 
     @NotBlank(message = "Funcionário ID é obrigatório")
-    private String funcionarioId;
+    private Long funcionarioId;
 
     @NotBlank(message = "Nome do funcionário é obrigatório")
     private String nomeFuncionario;
@@ -67,141 +68,55 @@ public class Venda {
 
     private LocalDateTime dataAtualizacao = LocalDateTime.now();
 
-    // Getters explícitos
-    public String getId() {
-        return id;
-    }
+    // Manual getters and setters to avoid Lombok processing issues
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
 
-    public String getProdutoId() {
-        return produtoId;
-    }
+    public Long getProdutoId() { return produtoId; }
+    public void setProdutoId(Long produtoId) { this.produtoId = produtoId; }
 
-    public String getNomeProduto() {
-        return nomeProduto;
-    }
+    public String getNomeProduto() { return nomeProduto; }
+    public void setNomeProduto(String nomeProduto) { this.nomeProduto = nomeProduto; }
 
-    public Integer getQuantidadeVendida() {
-        return quantidadeVendida;
-    }
+    public Integer getQuantidadeVendida() { return quantidadeVendida; }
+    public void setQuantidadeVendida(Integer quantidadeVendida) { this.quantidadeVendida = quantidadeVendida; }
 
-    public Double getPrecoUnitario() {
-        return precoUnitario;
-    }
+    public Double getPrecoUnitario() { return precoUnitario; }
+    public void setPrecoUnitario(Double precoUnitario) { this.precoUnitario = precoUnitario; }
 
-    public Double getPrecoTotal() {
-        return precoTotal;
-    }
+    public Double getPrecoTotal() { return precoTotal; }
+    public void setPrecoTotal(Double precoTotal) { this.precoTotal = precoTotal; }
 
-    public String getMercadoId() {
-        return mercadoId;
-    }
+    public Long getMercadoId() { return mercadoId; }
+    public void setMercadoId(Long mercadoId) { this.mercadoId = mercadoId; }
 
-    public String getNomeMercado() {
-        return nomeMercado;
-    }
+    public String getNomeMercado() { return nomeMercado; }
+    public void setNomeMercado(String nomeMercado) { this.nomeMercado = nomeMercado; }
 
-    public String getFuncionarioId() {
-        return funcionarioId;
-    }
+    public Long getFuncionarioId() { return funcionarioId; }
+    public void setFuncionarioId(Long funcionarioId) { this.funcionarioId = funcionarioId; }
 
-    public String getNomeFuncionario() {
-        return nomeFuncionario;
-    }
+    public String getNomeFuncionario() { return nomeFuncionario; }
+    public void setNomeFuncionario(String nomeFuncionario) { this.nomeFuncionario = nomeFuncionario; }
 
-    public LocalDateTime getDataVenda() {
-        return dataVenda;
-    }
+    public LocalDateTime getDataVenda() { return dataVenda; }
+    public void setDataVenda(LocalDateTime dataVenda) { this.dataVenda = dataVenda; }
 
-    public String getCategoria() {
-        return categoria;
-    }
+    public String getCategoria() { return categoria; }
+    public void setCategoria(String categoria) { this.categoria = categoria; }
 
-    public String getObservacoes() {
-        return observacoes;
-    }
+    public String getObservacoes() { return observacoes; }
+    public void setObservacoes(String observacoes) { this.observacoes = observacoes; }
 
-    public String getNumeroNota() {
-        return numeroNota;
-    }
+    public String getNumeroNota() { return numeroNota; }
+    public void setNumeroNota(String numeroNota) { this.numeroNota = numeroNota; }
 
-    public boolean isAtivo() {
-        return ativo;
-    }
+    public boolean isAtivo() { return ativo; }
+    public void setAtivo(boolean ativo) { this.ativo = ativo; }
 
-    public LocalDateTime getDataCriacao() {
-        return dataCriacao;
-    }
+    public LocalDateTime getDataCriacao() { return dataCriacao; }
+    public void setDataCriacao(LocalDateTime dataCriacao) { this.dataCriacao = dataCriacao; }
 
-    public LocalDateTime getDataAtualizacao() {
-        return dataAtualizacao;
-    }
-
-    // Setters explícitos
-    public void setId(String id) {
-        this.id = id;
-    }
-
-    public void setProdutoId(String produtoId) {
-        this.produtoId = produtoId;
-    }
-
-    public void setNomeProduto(String nomeProduto) {
-        this.nomeProduto = nomeProduto;
-    }
-
-    public void setQuantidadeVendida(Integer quantidadeVendida) {
-        this.quantidadeVendida = quantidadeVendida;
-    }
-
-    public void setPrecoUnitario(Double precoUnitario) {
-        this.precoUnitario = precoUnitario;
-    }
-
-    public void setPrecoTotal(Double precoTotal) {
-        this.precoTotal = precoTotal;
-    }
-
-    public void setMercadoId(String mercadoId) {
-        this.mercadoId = mercadoId;
-    }
-
-    public void setNomeMercado(String nomeMercado) {
-        this.nomeMercado = nomeMercado;
-    }
-
-    public void setFuncionarioId(String funcionarioId) {
-        this.funcionarioId = funcionarioId;
-    }
-
-    public void setNomeFuncionario(String nomeFuncionario) {
-        this.nomeFuncionario = nomeFuncionario;
-    }
-
-    public void setDataVenda(LocalDateTime dataVenda) {
-        this.dataVenda = dataVenda;
-    }
-
-    public void setCategoria(String categoria) {
-        this.categoria = categoria;
-    }
-
-    public void setObservacoes(String observacoes) {
-        this.observacoes = observacoes;
-    }
-
-    public void setNumeroNota(String numeroNota) {
-        this.numeroNota = numeroNota;
-    }
-
-    public void setAtivo(boolean ativo) {
-        this.ativo = ativo;
-    }
-
-    public void setDataCriacao(LocalDateTime dataCriacao) {
-        this.dataCriacao = dataCriacao;
-    }
-
-    public void setDataAtualizacao(LocalDateTime dataAtualizacao) {
-        this.dataAtualizacao = dataAtualizacao;
-    }
+    public LocalDateTime getDataAtualizacao() { return dataAtualizacao; }
+    public void setDataAtualizacao(LocalDateTime dataAtualizacao) { this.dataAtualizacao = dataAtualizacao; }
 }

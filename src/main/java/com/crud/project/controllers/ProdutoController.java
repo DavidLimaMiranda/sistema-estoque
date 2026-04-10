@@ -1,9 +1,12 @@
 package com.crud.project.controllers;
 
+import com.crud.project.models.Cargos;
 import com.crud.project.models.Produtos;
 import com.crud.project.repositories.ProdutosRepository;
+import com.crud.project.utils.ValidadorNegocio;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -29,6 +32,7 @@ import java.util.Optional;
 @RequestMapping("/api/produtos")
 public class ProdutoController {
 
+    @Autowired
     private ProdutosRepository produtosRepository;
 
     /**
@@ -46,7 +50,7 @@ public class ProdutoController {
      * GET /api/produtos/{id}
      */
     @GetMapping("/{id}")
-    public ResponseEntity<Produtos> getById(@PathVariable String id) {
+    public ResponseEntity<Produtos> getById(@PathVariable Long id) {
         Optional<Produtos> produto = produtosRepository.findById(id);
         return produto
                 .map(ResponseEntity::ok)
@@ -68,7 +72,7 @@ public class ProdutoController {
      * GET /api/produtos/fornecedor/{fornecedorId}
      */
     @GetMapping("/fornecedor/{fornecedorId}")
-    public ResponseEntity<List<Produtos>> getByFornecedor(@PathVariable String fornecedorId) {
+    public ResponseEntity<List<Produtos>> getByFornecedor(@PathVariable Long fornecedorId) {
         List<Produtos> produtos = produtosRepository.findByFornecedorId(fornecedorId);
         return ResponseEntity.ok(produtos);
     }
@@ -76,11 +80,37 @@ public class ProdutoController {
     /**
      * Criar novo produto
      * POST /api/produtos
+     * Restrição: Somente Gerentes e Masters podem criar produtos
+     * Funcionários não podem criar produtos
+     * Header: gerente-cargo (Cargos do usuário autenticado)
      */
     @PostMapping
-    public ResponseEntity<Produtos> create(@RequestBody Produtos produto) {
-        Produtos saved = produtosRepository.save(produto);
-        return ResponseEntity.status(HttpStatus.CREATED).body(saved);
+    public ResponseEntity<?> create(
+            @RequestBody Produtos produto,
+            @RequestHeader(value = "gerente-cargo", required = false) String cargoHeader) {
+        try {
+            // Se gerente-cargo for fornecido, valida permissão
+            if (cargoHeader != null) {
+                Cargos cargo = Cargos.valueOf(cargoHeader);
+                
+                // Funcionários não podem criar produtos
+                if (cargo == Cargos.FUNCIONARIO) {
+                    return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                        .body("Funcionários não podem cadastrar produtos. Apenas Gerentes e Masters.");
+                }
+                // Verifica se é Gerente ou Master
+                if (cargo != Cargos.GERENTE && cargo != Cargos.MASTER) {
+                    return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                        .body("Apenas Gerentes e Masters podem cadastrar produtos");
+                }
+            }
+            
+            Produtos saved = produtosRepository.save(produto);
+            return ResponseEntity.status(HttpStatus.CREATED).body(saved);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body("Cargo inválido fornecido");
+        }
     }
 
     /**
@@ -88,7 +118,7 @@ public class ProdutoController {
      * PUT /api/produtos/{id}
      */
     @PutMapping("/{id}")
-    public ResponseEntity<Produtos> update(@PathVariable String id, @RequestBody Produtos produtoDetails) {
+    public ResponseEntity<Produtos> update(@PathVariable Long id, @RequestBody Produtos produtoDetails) {
         Optional<Produtos> produto = produtosRepository.findById(id);
         if (produto.isPresent()) {
             Produtos p = produto.get();
@@ -110,14 +140,40 @@ public class ProdutoController {
     /**
      * Deletar produto
      * DELETE /api/produtos/{id}
+     * Restrição: Somente Gerentes e Masters podem deletar produtos
+     * Funcionários não podem deletar produtos
+     * Header: gerente-cargo (Cargos do usuário autenticado)
      */
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable String id) {
-        if (produtosRepository.existsById(id)) {
-            produtosRepository.deleteById(id);
-            return ResponseEntity.noContent().build();
+    public ResponseEntity<?> delete(
+            @PathVariable Long id,
+            @RequestHeader(value = "gerente-cargo", required = false) String cargoHeader) {
+        try {
+            // Se gerente-cargo for fornecido, valida permissão
+            if (cargoHeader != null) {
+                Cargos cargo = Cargos.valueOf(cargoHeader);
+                
+                // Funcionários não podem deletar produtos
+                if (cargo == Cargos.FUNCIONARIO) {
+                    return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                        .body("Funcionários não podem deletar produtos. Apenas Gerentes e Masters.");
+                }
+                // Verifica se é Gerente ou Master
+                if (cargo != Cargos.GERENTE && cargo != Cargos.MASTER) {
+                    return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                        .body("Apenas Gerentes e Masters podem deletar produtos");
+                }
+            }
+            
+            if (produtosRepository.existsById(id)) {
+                produtosRepository.deleteById(id);
+                return ResponseEntity.noContent().build();
+            }
+            return ResponseEntity.notFound().build();
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body("Cargo inválido fornecido");
         }
-        return ResponseEntity.notFound().build();
     }
 }
 
